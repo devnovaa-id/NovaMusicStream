@@ -35,4 +35,4 @@ typing_extensions==4.15.0
 urllib3==2.7.0
 yarl==1.24.2
 youtube-search-python==1.6.6
-yt-dlp==2026.6.9
+yt-dlp==2026.12.6

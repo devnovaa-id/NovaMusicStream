@@ -49,21 +49,10 @@ def _get_source_address():
     global _SOURCE_ADDRESS, _SOURCE_DETECTED
     if not _SOURCE_DETECTED:
         _SOURCE_DETECTED = True
-        try:
-            v4 = _ip_family_works(socket.AF_INET)
-            v6 = _ip_family_works(socket.AF_INET6)
-            if v4 and not v6:
-                _SOURCE_ADDRESS = '0.0.0.0'
-                logger.info("Network: IPv4 OK, IPv6 broken -> forcing IPv4 (source_address=0.0.0.0)")
-            elif v6 and not v4:
-                _SOURCE_ADDRESS = '::'
-                logger.info("Network: IPv6 OK, IPv4 broken -> forcing IPv6 (source_address=::)")
-            else:
-                _SOURCE_ADDRESS = None
-                logger.info(f"Network: IPv4={v4} IPv6={v6} -> letting OS choose")
-        except Exception as e:
-            _SOURCE_ADDRESS = None
-            logger.warning(f"Source address detection failed: {e} (letting OS choose)")
+        # Memaksa source_address (mis. '0.0.0.0') memicu bot-check YouTube di IP
+        # ini. Biarkan OS memilih rute (dual-stack) -> download tidak kena 403.
+        _SOURCE_ADDRESS = None
+        logger.info("Network: letting OS choose route (source_address not forced)")
     return _SOURCE_ADDRESS
 
 BASE_YDl_OPTS = {
@@ -85,13 +74,7 @@ BASE_YDl_OPTS = {
     'http_headers': BASE_HEADERS,
     'user_agent': BASE_HEADERS['User-Agent'],
     'cookies_from_browser': ('chrome',),
-    'extractor_args': {
-        'youtube': {
-            'player_client': ['android', 'web'],
-            'skip': ['hls', 'dash'],
-            'player_skip': ['configs', 'webpage'],
-        }
-    }
+    'js_runtimes': {'node': {}},
 }
 
 if COOKIE_FILE:
@@ -197,15 +180,9 @@ def get_stream_url(url: str, is_video: bool = True):
         'http_headers': BASE_HEADERS,
         'user_agent': BASE_HEADERS['User-Agent'],
         'cookies_from_browser': ('chrome',),
+        'js_runtimes': {'node': {}},
         'source_address': _get_source_address(),
         'retries': 10,
-        'extractor_args': {
-            'youtube': {
-                'player_client': ['android', 'web'],
-                'skip': ['hls', 'dash'],
-                'player_skip': ['configs', 'webpage'],
-            }
-        },
     }
     if COOKIE_FILE:
         ydl_opts['cookiefile'] = COOKIE_FILE
@@ -259,15 +236,9 @@ def search_youtube(query: str):
         'http_headers': BASE_HEADERS,
         'user_agent': BASE_HEADERS['User-Agent'],
         'cookies_from_browser': ('chrome',),
+        'js_runtimes': {'node': {}},
         'source_address': _get_source_address(),
         'retries': 10,
-        'extractor_args': {
-            'youtube': {
-                'player_client': ['android', 'web'],
-                'skip': ['hls', 'dash'],
-                'player_skip': ['configs', 'webpage'],
-            }
-        }
     }
 
     if COOKIE_FILE:
@@ -312,15 +283,9 @@ def get_playlist_videos(url: str, limit: int = 10):
         'http_headers': BASE_HEADERS,
         'user_agent': BASE_HEADERS['User-Agent'],
         'cookies_from_browser': ('chrome',),
+        'js_runtimes': {'node': {}},
         'source_address': _get_source_address(),
         'retries': 10,
-        'extractor_args': {
-            'youtube': {
-                'player_client': ['android', 'web'],
-                'skip': ['hls', 'dash'],
-                'player_skip': ['configs', 'webpage'],
-            }
-        }
     }
 
     if COOKIE_FILE:
