@@ -11,7 +11,7 @@ from youtubesearchpython.__future__ import VideosSearch
 from config import FAILED
 from NovaMusic import BOT_ID, LOGGER, app
 
-# ===== FALLBACK untuk Resampling =====
+# Resampling fallback for Pillow < 10
 try:
     RESAMPLE_FILTER = Image.Resampling.LANCZOS
 except AttributeError:
@@ -46,14 +46,12 @@ def get_text_size(draw, text, font):
 
 
 async def download_thumbnail(videoid: str) -> str:
-    """Download thumbnail dari YouTube dengan fallback multiple source."""
+    """Download a YouTube thumbnail with multiple fallback sources."""
     thumb_path = f"cache/thumb{videoid}.png"
     
-    # Cek apakah sudah ada
     if os.path.exists(thumb_path):
         return thumb_path
     
-    # Daftar URL thumbnail (dari kualitas tertinggi ke terendah)
     thumb_urls = [
         f"https://img.youtube.com/vi/{videoid}/maxresdefault.jpg",
         f"https://img.youtube.com/vi/{videoid}/hq720.jpg",
@@ -67,7 +65,7 @@ async def download_thumbnail(videoid: str) -> str:
                 async with session.get(url, timeout=10) as resp:
                     if resp.status == 200:
                         content = await resp.read()
-                        if len(content) > 1000:  # Pastikan bukan gambar placeholder
+                        if len(content) > 1000:  # skip placeholder images
                             f = await aiofiles.open(thumb_path, mode="wb")
                             await f.write(content)
                             await f.close()
@@ -81,19 +79,16 @@ async def download_thumbnail(videoid: str) -> str:
 
 
 async def gen_thumb(videoid, user_id):
-    # Cek cache
     cache_file = f"cache/{videoid}_{user_id}.png"
     if os.path.isfile(cache_file):
         return cache_file
     
     try:
-        # Download thumbnail
         thumb_path = await download_thumbnail(videoid)
         if not thumb_path or not os.path.exists(thumb_path):
             LOGGER.error(f"Failed to download thumbnail for {videoid}")
             return FAILED
         
-        # Get video info
         title = "Unsupported Title"
         duration = "Unknown"
         try:
@@ -107,7 +102,6 @@ async def gen_thumb(videoid, user_id):
         except Exception as e:
             LOGGER.warning(f"Failed to get video info: {e}")
 
-        # Download user photo
         try:
             user_photo = (await app.get_users(user_id)).photo
             if user_photo:
@@ -123,7 +117,6 @@ async def gen_thumb(videoid, user_id):
                 file_name=f"{BOT_ID}.jpg",
             )
 
-        # Process images
         xy = Image.open(wxy)
         a = Image.new("L", [640, 640], 0)
         b = ImageDraw.Draw(a)
@@ -232,13 +225,11 @@ async def gen_qthumb(videoid, user_id):
         return cache_file
     
     try:
-        # Download thumbnail
         thumb_path = await download_thumbnail(videoid)
         if not thumb_path or not os.path.exists(thumb_path):
             LOGGER.error(f"Failed to download thumbnail for {videoid}")
             return FAILED
         
-        # Get video info
         title = "Unsupported Title"
         duration = "Unknown"
         try:
@@ -252,7 +243,6 @@ async def gen_qthumb(videoid, user_id):
         except Exception as e:
             LOGGER.warning(f"Failed to get video info: {e}")
 
-        # Download user photo (sama seperti di atas)
         try:
             user_photo = (await app.get_users(user_id)).photo
             if user_photo:
@@ -268,7 +258,6 @@ async def gen_qthumb(videoid, user_id):
                 file_name=f"{BOT_ID}.jpg",
             )
 
-        # Proses gambar (sama seperti gen_thumb)
         xy = Image.open(wxy)
         a = Image.new("L", [640, 640], 0)
         b = ImageDraw.Draw(a)

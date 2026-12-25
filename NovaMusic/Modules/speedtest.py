@@ -18,8 +18,7 @@ def testspeed(m):
         m = m.edit("**⇆ ʀᴜɴɴɪɴɢ ᴜᴘʟᴏᴀᴅ sᴘᴇᴇᴅᴛᴇsᴛ...**")
         test.upload()
         result = test.results.dict()
-        # Screenshot submission ke speedtest.net bisa gagal (server-side / network).
-        # Jangan fatal — tetap kembalikan hasil, hanya tanpa gambar.
+        # Screenshot upload can fail; keep the results without an image.
         try:
             result["share"] = test.results.share()
         except Exception as e:

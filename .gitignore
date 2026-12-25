@@ -13,3 +13,4 @@ backup.md
 cache/
 novalogs.txt
 output.txt
+core.*

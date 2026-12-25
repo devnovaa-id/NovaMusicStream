@@ -14,8 +14,7 @@ def admin_check(func: Callable) -> Callable:
         if not await is_active_chat(message.chat.id):
             return await message.reply_text("ʙᴏᴛ ɪsɴ'ᴛ sᴛʀᴇᴀᴍɪɴɢ ᴏɴ ᴠɪᴅᴇᴏᴄʜᴀᴛ.")
 
-        # Broadcast channel: from_user is None (dikirim atas nama channel).
-        # Di channel hanya admin yang bisa menulis, jadi lanjutkan tanpa cek.
+        # Channel posts have no from_user; only admins can post there.
         if message.from_user is None:
             return await func(_, message)
 

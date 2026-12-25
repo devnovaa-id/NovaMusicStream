@@ -1,29 +1,68 @@
 # Changelog
 
-Semua perubahan penting pada **NovaMusicStream** dicatat di sini berdasarkan riwayat commit Git dari awal repository sampai versi terbaru.
+All notable changes to **NovaMusicStream** are recorded here, based on the
+repository's Git history from the initial commit to the latest version.
 
-> Catatan: tanggal mengikuti metadata commit di repository.
+> Dates follow Git commit metadata in the repository.
 
 ---
 
 ## [Unreleased]
 
-Belum ada perubahan setelah commit dokumentasi terakhir.
+No changes after the latest release.
+
+---
+
+## [0.7.0] — 2026-12-25
+
+### YouTube downloads
+
+- Upgraded yt-dlp to `2026.12.6` and enabled the Node.js JavaScript runtime
+  for signature and `n` challenge solving.
+- Added `yt-dlp-ejs` so the EJS challenge solver works without remote
+  component downloads.
+- Removed the forced `source_address`, which triggered YouTube bot-checks on
+  this host.
+- Added cookie sources for yt-dlp: `COOKIES_FROM_BROWSER` (live browser
+  profile), `COOKIES_FILE`, project-root `cookies.txt`, and base64 `COOKIES`.
+- Added optional proxy configuration through `YT_PROXY` or `PROXY_URL`.
+- Removed the hardcoded `cookies_from_browser` Chrome lookup that read an
+  unauthenticated profile on headless servers.
+- Downloader options are now built per request instead of being cached at
+  import, and extraction retries once on transient empty-format responses.
+- Playback and song modules reuse the shared yt-dlp options for metadata.
+- Stripped PM2's `NODE_CHANNEL_FD` and `NODE_CHANNEL_SERIALIZATION_MODE` from
+  the process environment so the Node solver no longer aborts with `SIGABRT`.
+
+### Documentation and maintenance
+
+- Updated `README.md` with cookie options, proxy settings, Node.js/EJS
+  requirements, and YouTube troubleshooting steps.
+- Updated `LICENSE` attribution and third-party notices.
+- Updated `app.json` environment definitions and fixed the `Dockerfile`
+  startup command.
+- Translated code comments and docstrings to concise English.
+- Added `core.*` to `.gitignore`.
+
+**Commits:** `3838c9a`, `94954e5`, `a200f25`, plus this documentation update.
 
 ---
 
 ## [0.6.0] — 2026-10-13
 
-### Dokumentasi
+### Documentation
 
-- Menambahkan `README.md` baru yang modern dan komprehensif.
-- Mendokumentasikan fitur, arsitektur, instalasi, konfigurasi, command, deployment, troubleshooting, development, keamanan, dan kontribusi.
-- Menambahkan `CHANGELOG.md`.
+- Added a new, modern, comprehensive `README.md`.
+- Documented features, architecture, installation, configuration, commands,
+  deployment, troubleshooting, development, security, and contributing.
+- Added `CHANGELOG.md`.
 
 ### Repository
 
-- Repository berada dalam kondisi bersih setelah eksperimen sementara AI Gen, IPTV, dan UNO dihapus atau di-reset.
-- Fitur aktif tetap berfokus pada voice-chat music player NovaMusicStream.
+- Repository left clean after temporary AI Gen, IPTV, and UNO experiments
+  were removed or reset.
+- Active features remain focused on the NovaMusicStream voice-chat music
+  player.
 
 **Commit:** `25b1188 docs: add comprehensive README and changelog`
 
@@ -33,19 +72,21 @@ Belum ada perubahan setelah commit dokumentasi terakhir.
 
 ### Broadcast channel streaming
 
-- Menambahkan dukungan streaming audio ke broadcast channel melalui `/cplay`.
-- Menambahkan dukungan streaming video ke broadcast channel melalui `/cvplay`.
-- Menambahkan penanganan playback yang membedakan group voice chat dan broadcast channel.
-- Menyesuaikan kontrol playback seperti pause, resume, skip, stop, dan ping agar channel-aware.
-- Menambahkan helper untuk mengambil informasi channel.
-- Memperbarui daftar bantuan dengan command channel streaming.
-- Memperbaiki source link pada tombol source.
-- Menambahkan dukungan admin/channel yang dibutuhkan untuk streaming ke channel.
+- Added audio streaming to broadcast channels via `/cplay`.
+- Added video streaming to broadcast channels via `/cvplay`.
+- Added playback handling that distinguishes group voice chats from
+  broadcast channels.
+- Made playback controls such as pause, resume, skip, stop, and ping
+  channel-aware.
+- Added helpers to fetch channel information.
+- Updated the help menu with the channel streaming commands.
+- Fixed the source link on the source button.
+- Added admin/channel support required for channel streaming.
 
-### Command baru
+### New commands
 
-- `/cplay` — memutar audio di broadcast channel.
-- `/cvplay` — memutar video di broadcast channel.
+- `/cplay` — play audio in a broadcast channel.
+- `/cvplay` — play video in a broadcast channel.
 
 **Commit:** `24dd3a9 feat: add /cplay & /cvplay channel streaming, channel-aware controls, fix source link`
 
@@ -53,30 +94,30 @@ Belum ada perubahan setelah commit dokumentasi terakhir.
 
 ## [0.4.0] — 2026-08-25
 
-### Administrasi dan akses
+### Administration and access
 
-- Menambahkan mode hybrid untuk penggunaan bot dengan atau tanpa konfigurasi admin tertentu.
-- Memperbarui alur validasi admin dan hak akses command.
-- Memperbaiki dukungan evaluasi dan command administratif.
+- Added hybrid mode for running with or without specific admin settings.
+- Updated admin validation and command permission flow.
+- Fixed evaluation and administrative commands.
 
-### Network dan performa
+### Network and performance
 
-- Menambahkan deteksi network otomatis.
-- Menyesuaikan konfigurasi dan proses download berdasarkan kondisi network.
-- Meningkatkan ketahanan proses media extraction dan download.
+- Added automatic network detection.
+- Adjusted download configuration and process based on network conditions.
+- Improved media extraction and download resilience.
 
 ### System statistics
 
-- Memperkaya output `/sysstats`.
-- Menambahkan informasi sistem dan network yang lebih lengkap.
-- Memperbarui tampilan status dan statistik server.
+- Enriched `/sysstats` output.
+- Added more complete system and network information.
+- Updated server status and statistics display.
 
-### Konfigurasi dan deployment
+### Configuration and deployment
 
-- Memperbarui `.env.example`.
-- Memperbarui `.gitignore`.
-- Menyesuaikan `Dockerfile` untuk kebutuhan runtime terbaru.
-- Menyesuaikan startup dan konfigurasi utama.
+- Updated `.env.example`.
+- Updated `.gitignore`.
+- Adjusted `Dockerfile` for newer runtime requirements.
+- Adjusted startup and main configuration.
 
 **Commit:** `2163879 feat: hybrid admin/non-admin mode, network auto-detect, and richer /sysstats`
 
@@ -86,15 +127,15 @@ Belum ada perubahan setelah commit dokumentasi terakhir.
 
 ### Video streaming
 
-- Menambahkan dukungan video streaming melalui `/vplay`.
-- Memperbarui pipeline download agar dapat menangani audio dan video.
-- Menyesuaikan queue untuk media video.
-- Memperbarui watcher agar lebih sesuai dengan lifecycle video stream.
-- Meningkatkan reliability download dan playback.
+- Added video streaming support through `/vplay`.
+- Updated the download pipeline to handle audio and video.
+- Updated the queue for video media.
+- Updated the watcher to match the video stream lifecycle.
+- Improved download and playback reliability.
 
-### Command baru
+### New commands
 
-- `/vplay` — memutar video di video chat.
+- `/vplay` — play video in a video chat.
 
 **Commit:** `f77babd feat: add video streaming support with /vplay and improve download reliability`
 
@@ -102,11 +143,11 @@ Belum ada perubahan setelah commit dokumentasi terakhir.
 
 ## [0.2.0] — 2026-07-04
 
-### Perbaikan download
+### Download fixes
 
-- Memperbaiki masalah HTTP 403 saat mengambil media.
-- Memperbarui downloader untuk meningkatkan kompatibilitas terhadap sumber media.
-- Menambahkan penanganan error download yang lebih aman.
+- Fixed HTTP 403 errors when fetching media.
+- Updated the downloader for better compatibility with media sources.
+- Added safer download error handling.
 
 **Commit:** `e606bb0 fix 403`
 
@@ -116,21 +157,21 @@ Belum ada perubahan setelah commit dokumentasi terakhir.
 
 ### Initial repository
 
-- Membuat baseline awal NovaMusicStream.
-- Menambahkan bot client berbasis Pyrogram.
-- Menambahkan assistant client berbasis Telethon.
-- Menambahkan integrasi Py-TgCalls untuk voice chat.
-- Menambahkan struktur modular di `NovaMusic/Helpers` dan `NovaMusic/Modules`.
-- Menambahkan module dasar playback:
+- Created the initial NovaMusicStream baseline.
+- Added the Pyrogram-based bot client.
+- Added the Telethon-based assistant client.
+- Added Py-TgCalls integration for voice chats.
+- Added the modular structure under `NovaMusic/Helpers` and `NovaMusic/Modules`.
+- Added the core playback modules:
   - `/play`
   - `/pause`
   - `/resume`
   - `/skip`
   - `/end`
-- Menambahkan pencarian dan download lagu:
+- Added song search and download:
   - `/search`
   - `/song`
-- Menambahkan command dan utilitas administrasi:
+- Added administration commands and utilities:
   - `/start`
   - `/ping`
   - `/activevc`
@@ -140,61 +181,63 @@ Belum ada perubahan setelah commit dokumentasi terakhir.
   - `/eval`
   - `/broadcast`
   - `/leaveall`
-- Menambahkan queue playback, thumbnail generator, formatter, downloader, error handler, dan helper Telegram.
-- Menambahkan konfigurasi environment melalui `.env.example` dan `config.py`.
-- Menambahkan `requirements.txt`.
-- Menambahkan `Dockerfile`, `Procfile`, `app.json`, dan script startup `nova`.
-- Menambahkan generator session assistant melalui `gen_telethon.py`.
-- Menambahkan `LICENSE` dan konfigurasi repository dasar.
+- Added playback queues, thumbnail generation, formatters, downloaders, error
+  handling, and Telegram helpers.
+- Added environment configuration through `.env.example` and `config.py`.
+- Added `requirements.txt`.
+- Added `Dockerfile`, `Procfile`, `app.json`, and the `nova` startup script.
+- Added the assistant session generator in `gen_telethon.py`.
+- Added `LICENSE` and base repository configuration.
 
 **Commit:** `2d2adb7 clean repo`
 
 ---
 
-## Riwayat eksperimen yang di-reset
+## Reset experiments
 
-Bagian berikut merupakan riwayat pekerjaan selama sesi pengembangan, tetapi tidak menjadi fitur aktif pada commit terbaru.
+The following work happened during development sessions but is not part of
+the active feature set in the latest commit.
 
-### UNO — dihapus
+### UNO — removed
 
-- Pernah diintegrasikan dari `jh0ker/mau_mau_bot`.
-- Pernah dibuat adapter Pyrogram dan engine game di `NovaMusic/Uno/`.
-- Pernah ditambahkan command `/uno`, `/new`, `/join`, `/unostart`, `/leave`, dan `/kill`.
-- Pernah ditambahkan inline card selection dan aktivasi per grup.
-- Integrasi kemudian dihapus dan file terkait dikembalikan ke versi GitHub sebelum eksperimen.
+- Integrated from `jh0ker/mau_mau_bot`.
+- Added a Pyrogram adapter and game engine under `NovaMusic/Uno/`.
+- Added `/uno`, `/new`, `/join`, `/unostart`, `/leave`, and `/kill`.
+- Added inline card selection and per-group activation.
+- Removed later and restored related files to the pre-experiment version.
 
-### AI Gen dan IPTV — dihapus
+### AI Gen and IPTV — removed
 
-- Pernah dibuat modul eksperimen AI Gen.
-- Pernah dibuat helper dan module IPTV.
-- Seluruh file eksperimen tersebut kemudian dihapus agar repository kembali bersih.
+- Created an experimental AI Gen module.
+- Created experimental IPTV helpers and modules.
+- Removed all experimental files to keep the repository clean.
 
 ---
 
-## Ringkasan fitur versi terbaru
+## Latest feature summary
 
-- 🎵 Audio streaming di Telegram voice chat.
-- 🎬 Video streaming melalui `/vplay`.
-- 📡 Audio channel streaming melalui `/cplay`.
-- 📺 Video channel streaming melalui `/cvplay`.
-- 🔎 YouTube search dan media download.
-- ⏯️ Pause, resume, skip, dan queue management.
-- 🛡️ Owner dan sudo access control.
-- 📊 System dan network statistics.
-- 🤖 Pyrogram bot + Telethon assistant.
+- 🎵 Audio streaming in Telegram voice chats.
+- 🎬 Video streaming through `/vplay`.
+- 📡 Audio channel streaming through `/cplay`.
+- 📺 Video channel streaming through `/cvplay`.
+- 🔎 YouTube search and media downloads with cookie and proxy support.
+- ⏯️ Pause, resume, skip, and queue management.
+- 🛡️ Owner and sudo access control.
+- 📊 System and network statistics.
+- 🤖 Pyrogram bot plus Telethon assistant.
 - ⚡ Py-TgCalls voice/video chat integration.
 - 🧩 Modular command loading.
-- 🐳 Docker, Procfile, dan PM2 deployment support.
+- 🐳 Docker, Procfile, and PM2 deployment support.
 
-## Catatan keamanan
+## Security notes
 
-Jangan pernah commit data sensitif berikut:
+Never commit any of the following sensitive values:
 
 - `BOT_TOKEN`
-- `API_ID` atau `API_HASH` private
+- private `API_ID` or `API_HASH`
 - `SESSION`
-- nomor telepon assistant account
-- credentials pada `cookies.txt`
-- konfigurasi private atau token deployment
+- the assistant account phone number
+- credentials in `cookies.txt` or browser profile data
+- private deployment configuration or tokens
 
-Gunakan `.env` lokal dan pastikan file rahasia tetap diabaikan oleh Git.
+Use a local `.env` file and keep secret files ignored by Git.

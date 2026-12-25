@@ -172,7 +172,7 @@ async def shellrunner(client, message):
             await client.send_document(
                 message.chat.id,
                 "output.txt",
-                reply_to_message_id=message.id,  # ✅ perbaikan: message.id
+                reply_to_message_id=message.id,
                 caption="`Output`",
             )
             return os.remove("output.txt")

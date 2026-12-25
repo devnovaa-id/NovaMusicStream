@@ -2,7 +2,7 @@
 from pyrogram import filters
 from pyrogram.types import Message
 
-from NovaMusic import LOGGER, app, pytgcalls  # ✅ LOGGER ditambahkan
+from NovaMusic import LOGGER, app, pytgcalls
 from NovaMusic.Helpers import _clear_, admin_check, close_key, get_mention
 
 

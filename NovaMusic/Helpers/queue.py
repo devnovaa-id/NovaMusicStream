@@ -9,7 +9,7 @@ async def put(
     file_path,
     ruser,
     user_id,
-    is_video=False,  # tambahan
+    is_video=False,
 ):
     put_f = {
         "title": title,
@@ -18,7 +18,7 @@ async def put(
         "videoid": videoid,
         "req": ruser,
         "user_id": user_id,
-        "is_video": is_video,  # simpan flag
+        "is_video": is_video,
     }
     get = novadb.get(chat_id)
     if get:

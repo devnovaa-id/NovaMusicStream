@@ -39,10 +39,8 @@ async def song(_, message: Message):
             else:
                 return await m.edit_text("» ɢᴀɢᴀʟ ᴍᴇɴᴅᴀᴘᴀᴛᴋᴀɴ ʟɪɴᴋ ᴠɪᴅᴇᴏ.")
         else:
-            # Ambil video_id dari link (jika ada)
             video_id = first_result.get("id")
             if not video_id:
-                # Ekstrak dari link
                 if "watch?v=" in link:
                     video_id = link.split("watch?v=")[-1].split("&")[0]
                 else:
@@ -54,7 +52,6 @@ async def song(_, message: Message):
             thumbnail = thumbnail.split("?")[0]
         duration = first_result.get("duration", "0:00")
 
-        # Download thumbnail
         thumb_name = f"thumb_{video_id or 'unknown'}.jpg"
         try:
             if thumbnail:
@@ -85,11 +82,9 @@ async def song(_, message: Message):
             audio_file = ydl.prepare_filename(info_dict)
             ydl.process_info(info_dict)
 
-        # ✅ Fallback untuk BOT_MENTION
         safe_bot = BOT_MENTION or "NovaMusic"
         rep = f"☁️ **ᴛɪᴛʟᴇ :** [{title[:23]}]({link})\n⏱️ **ᴅᴜʀᴀᴛɪᴏɴ :** `{duration}`\n🥀 **ᴜᴘʟᴏᴀᴅᴇᴅ ʙʏ :** {safe_bot}"
 
-        # Hitung durasi dalam detik
         dur = 0
         try:
             parts = duration.split(":")

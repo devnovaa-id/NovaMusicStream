@@ -136,7 +136,6 @@ async def admin_cbs(_, query: CallbackQuery):
 
             stream = MediaStream(file_path)
             try:
-                # PERBAIKAN: gunakan play() bukan change_stream()
                 await pytgcalls.play(query.message.chat.id, stream)
                 await add_active_chat(query.message.chat.id)
             except Exception as ex:

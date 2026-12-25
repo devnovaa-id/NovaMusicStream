@@ -4,7 +4,7 @@
 
 NovaMusicStream is designed for Telegram groups that need a fast, reliable, and easy-to-operate music bot. It supports audio and video playback in voice chats, YouTube search and downloads, channel streaming, assistant-account management, inline controls, and role-based administration.
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Telegram](https://img.shields.io/badge/Telegram-Bot-26A5E4?logo=telegram&logoColor=white)](https://telegram.org/)
 [![Pyrogram](https://img.shields.io/badge/Pyrogram-2.x-00A884)](https://docs.pyrogram.org/)
 [![License](https://img.shields.io/badge/License-see%20LICENSE-111827)](LICENSE)
@@ -49,9 +49,9 @@ At startup, NovaMusic imports every Python module in `NovaMusic/Modules`. A new 
 
 ## ✅ Requirements
 
-- Python **3.9 or newer**
+- Python **3.11 or newer**
 - FFmpeg
-- Node.js/Deno when required by the media extraction stack
+- Node.js (used by the yt-dlp EJS JavaScript challenge solver, installed via `yt-dlp-ejs`)
 - A Telegram bot token from [@BotFather](https://t.me/BotFather)
 - Telegram API ID and API hash from [my.telegram.org](https://my.telegram.org)
 - A Telegram assistant session string
@@ -129,6 +129,12 @@ The application creates `downloads/`, `cache/`, and `novalogs.txt` when required
 | `START_IMG` | No | Image used by the start message. |
 | `SUPPORT_CHAT` | No | Public support group URL. |
 | `SUPPORT_CHANNEL` | No | Public support channel URL. |
+| `COOKIES_FROM_BROWSER` | No | Live cookies from a local browser profile, e.g. `chrome:/path/to/Default`. |
+| `COOKIES_FILE` | No | Path to a Netscape-format `cookies.txt` file. |
+| `COOKIES` | No | Base64-encoded contents of `cookies.txt`. |
+| `YT_PROXY` | No | Proxy URL for yt-dlp requests, e.g. `http://user:pass@host:port`. |
+
+Cookie sources are checked in this order: `COOKIES_FROM_BROWSER`, `COOKIES_FILE`, `cookies.txt` in the project root, then `COOKIES`. The proxy can also be set with `PROXY_URL`.
 
 Example:
 
@@ -142,7 +148,23 @@ SUDO_USERS=123456789 987654321
 DURATION_LIMIT=300
 SUPPORT_CHAT=https://t.me/your_support_group
 SUPPORT_CHANNEL=https://t.me/your_channel
+COOKIES_FROM_BROWSER=
+COOKIES_FILE=
+COOKIES=
+YT_PROXY=
 ```
+
+## 🍪 YouTube cookies and JS challenges
+
+YouTube may require signed-in cookies on datacenter IPs ("Sign in to confirm you're not a bot"). yt-dlp also needs the EJS challenge solver, which runs on Node.js; `yt-dlp-ejs` is included in `requirements.txt`.
+
+Use one of these cookie sources:
+
+1. **Browser profile (recommended):** point `COOKIES_FROM_BROWSER` at a logged-in Chrome profile directory, for example `chrome:/home/<user>/.config/google-chrome/Default`. Cookies stay fresh while the browser profile is in use.
+2. **Netscape cookie file:** place `cookies.txt` in the project root or set `COOKIES_FILE=/path/to/cookies.txt`.
+3. **Base64 env:** put the base64-encoded `cookies.txt` contents into `COOKIES`, useful on platforms without file uploads.
+
+If YouTube blocks the server IP itself, set `YT_PROXY` or `PROXY_URL`. Never commit cookie files, profile data, or proxy credentials.
 
 ## 🎛️ User commands
 
@@ -217,11 +239,7 @@ Build the image:
 docker build -t novamusicstream .
 ```
 
-The included `Dockerfile` contains the project’s deployment setup. Before running it in production, verify that its final command starts the application with:
-
-```dockerfile
-CMD ["python3", "-m", "NovaMusic"]
-```
+The included `Dockerfile` installs FFmpeg, Node.js, and Python dependencies, then starts the bot with `python3 -m NovaMusic`.
 
 Then run the container with persistent media directories:
 
@@ -266,8 +284,11 @@ For production, persist the download/cache directories and provide secrets throu
 
 ### YouTube extraction errors
 
-- Upgrade dependencies from `requirements.txt`.
-- Check that the requested media is publicly accessible.
+- Confirm `node --version` works and `yt-dlp-ejs` is installed (`pip show yt-dlp-ejs`).
+- Confirm cookies are loaded (`COOKIES_FROM_BROWSER`, `COOKIES_FILE`, `cookies.txt`, or `COOKIES`). Expired or logged-out cookies trigger the bot-check error.
+- If YouTube briefly returns no audio formats, the downloader retries once automatically.
+- Under PM2, the bot strips `NODE_CHANNEL_FD` from the environment so the Node solver does not abort with `SIGABRT`. Restart the process after upgrading dependencies.
+- Set `YT_PROXY` or `PROXY_URL` if the server IP is blocked.
 - Remove stale files from `cache/` and `downloads/` if a partial download is stuck.
 
 ### Bot crashes after an update
@@ -305,7 +326,7 @@ For media-related changes, test both successful playback and failure handling. F
 
 ## 📜 License and attribution
 
-See [LICENSE](LICENSE) for the project license. NovaMusicStream uses open-source Python and Telegram ecosystem libraries listed in `requirements.txt`. Please preserve the license and attribution notices of the project and its dependencies.
+NovaMusicStream is released under the MIT License; see [LICENSE](LICENSE) for the full text, project attribution, and third-party notices. The project is a maintained derivative of FallenMusic by AnonymousX1025. Preserve the license and attribution notices of the project and its dependencies listed in `requirements.txt`.
 
 ## 🤝 Contributing
 

@@ -37,11 +37,7 @@ def get_file_name(audio: Union[Audio, Voice]):
 
 
 def get_mention(message: Message) -> str:
-    """Resolve a display mention/name for the requester.
-
-    Di broadcast channel, `message.from_user` bernilai None karena pesan
-    dikirim atas nama channel — fallback ke `sender_chat` / `chat.title`.
-    """
+    """Resolve a display mention/name for the requester."""
     if message.from_user:
         return message.from_user.mention
     sender = message.sender_chat or message.chat

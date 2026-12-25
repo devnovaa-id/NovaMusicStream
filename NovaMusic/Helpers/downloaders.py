@@ -6,8 +6,7 @@ import socket
 import time
 from yt_dlp import YoutubeDL
 
-# PM2 mewarisi NODE_CHANNEL_FD ke proses anak. Node lalu mencoba membuka IPC
-# channel di fd itu dan abort (SIGABRT), jadi solver JS yt-dlp selalu gagal.
+# PM2 leaks NODE_CHANNEL_FD to child processes; node aborts (SIGABRT) on it.
 for _k in ("NODE_CHANNEL_FD", "NODE_CHANNEL_SERIALIZATION_MODE"):
     os.environ.pop(_k, None)
 
@@ -21,10 +20,7 @@ BASE_HEADERS = {
 }
 
 def _cookie_file():
-    """Path cookies yt-dlp dari COOKIES_FILE, cookies.txt, atau COOKIES (base64).
-
-    Server ini kena bot-check YouTube, jadi cookie akun asli wajib ada.
-    """
+    """Resolve the yt-dlp cookie file path."""
     path = os.getenv("COOKIES_FILE") or ("cookies.txt" if os.path.exists("cookies.txt") else None)
     if path and os.path.exists(path):
         return path
@@ -44,8 +40,17 @@ def _cookie_file():
     return None
 
 
+def _browser_cookies():
+    """Parse COOKIES_FROM_BROWSER, e.g. chrome:/path/Default."""
+    spec = os.getenv("COOKIES_FROM_BROWSER")
+    if not spec:
+        return None
+    browser, _, profile = spec.partition(":")
+    return (browser.strip().lower(), profile.strip() or None, None, None)
+
+
 def ydl_opts_base(**overrides):
-    """Opsi yt-dlp dasar: cookies dan proxy dari env."""
+    """Base yt-dlp options with cookies and optional proxy."""
     opts = {
         'quiet': True,
         'no_warnings': True,
@@ -54,9 +59,13 @@ def ydl_opts_base(**overrides):
         'js_runtimes': {'node': {}},
         'retries': 10,
     }
-    cookies = _cookie_file()
-    if cookies:
-        opts['cookiefile'] = cookies
+    browser = _browser_cookies()
+    if browser:
+        opts['cookiesfrombrowser'] = browser
+    else:
+        cookies = _cookie_file()
+        if cookies:
+            opts['cookiefile'] = cookies
     proxy = os.getenv("YT_PROXY") or os.getenv("PROXY_URL")
     if proxy:
         opts['proxy'] = proxy
@@ -65,7 +74,7 @@ def ydl_opts_base(**overrides):
 
 
 def _ip_family_works(family: int) -> bool:
-    """Cek apakah bisa connect ke YouTube via family IP tertentu."""
+    """Check whether YouTube is reachable over the given IP family."""
     try:
         infos = socket.getaddrinfo("www.youtube.com", 443, family, socket.SOCK_STREAM)
         if not infos:
@@ -79,24 +88,17 @@ def _ip_family_works(family: int) -> bool:
         return False
 
 
-# Cache hasil deteksi agar hanya dijalankan sekali (lazy, saat pemakaian pertama).
+# Cached after the first check.
 _SOURCE_ADDRESS = None
 _SOURCE_DETECTED = False
 
 
 def _get_source_address():
-    """Deteksi otomatis stack IP yang berfungsi.
-
-    Hybrid & kompatibel di semua environment:
-      - IPv4 jalan, IPv6 rusak  -> '0.0.0.0'  (paksa IPv4)
-      - IPv6 jalan, IPv4 rusak  -> '::'       (paksa IPv6)
-      - keduanya jalan / tak tentu -> None   (biarkan OS memilih)
-    """
+    """Return a usable source address, or None to let the OS choose."""
     global _SOURCE_ADDRESS, _SOURCE_DETECTED
     if not _SOURCE_DETECTED:
         _SOURCE_DETECTED = True
-        # Memaksa source_address (mis. '0.0.0.0') memicu bot-check YouTube di IP
-        # ini. Biarkan OS memilih rute (dual-stack) -> download tidak kena 403.
+        # Forcing source_address triggers YouTube bot-check on this host.
         _SOURCE_ADDRESS = None
         logger.info("Network: letting OS choose route (source_address not forced)")
     return _SOURCE_ADDRESS
@@ -119,7 +121,7 @@ def audio_ydl_opts():
 
 
 def _extract_info(url: str, ydl_opts: dict):
-    """Extract dengan satu retry untuk error format sesaat dari YouTube."""
+    """Extract info with one retry for transient YouTube format errors."""
     for attempt in range(2):
         try:
             with YoutubeDL(ydl_opts) as ydl:
@@ -197,7 +199,7 @@ def audio_dl_progress(url: str, progress_callback=None):
 
                 logger.info(f"Downloading: {sin.get('title', 'Unknown')}")
 
-                # Untuk video multi-bahasa (dubbed): prioritaskan audio bahasa asli.
+                # Prefer the original language for dubbed videos.
                 orig_lang = sin.get('language')
                 if orig_lang:
                     ydl.params['format'] = f"bestaudio[language={orig_lang}]/bestaudio/best"
@@ -224,12 +226,9 @@ def audio_dl(url: str) -> str:
 
 
 def get_stream_url(url: str, is_video: bool = True):
-    """Ambil SATU URL streaming langsung dari YouTube.
+    """Return one direct stream URL, preferring muxed formats.
 
-    Mengembalikan format muxed (audio+video menyatu dalam satu stream) supaya:
-      - tidak perlu memisah audio/video -> tidak ada desinkron (suara kecepatan).
-      - suara asli video tetap utuh (muxed progresif = audio original).
-    Fallback: format direct apa pun (hindari manifest HLS/DASH).
+    Avoids HLS/DASH manifests and separate audio/video streams.
     """
     ydl_opts = ydl_opts_base(
         extract_flat=False,
@@ -248,7 +247,7 @@ def get_stream_url(url: str, is_video: bool = True):
                 u = f.get('url') or ''
                 return bool(u) and 'manifest' not in u.lower()
 
-            # 1) Muxed: audio + video menyatu (ideal, 1 URL, tanpa desync).
+            # Prefer muxed audio+video.
             muxed = sorted(
                 [f for f in formats if _is_direct(f)
                  and f.get('vcodec', 'none') != 'none'
@@ -259,7 +258,7 @@ def get_stream_url(url: str, is_video: bool = True):
             if muxed:
                 return muxed[0].get('url')
 
-            # 2) Fallback: format direct resolusi tertinggi.
+            # Fallback to best direct format.
             direct = sorted(
                 [f for f in formats if _is_direct(f)],
                 key=lambda f: (f.get('width') or 0) * (f.get('height') or 0),

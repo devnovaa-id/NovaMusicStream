@@ -85,38 +85,33 @@ async def sys_stats(_, message: Message):
     except Exception:
         cpu_freq = "ғᴀɪʟᴇᴅ ᴛᴏ ғᴇᴛᴄʜ"
 
-    # CPU usage (di executor agar tidak memblok event loop / audio).
+    # Run CPU sampling off the event loop.
     loop = asyncio.get_event_loop()
     try:
         cpu_usage = f"{await loop.run_in_executor(None, lambda: psutil.cpu_percent(interval=0.5)):.1f}%"
     except Exception:
         cpu_usage = "N/A"
 
-    # RAM.
     vmem = psutil.virtual_memory()
     ram = f"{round(vmem.used / (1024.0**3))}/{round(vmem.total / (1024.0**3))} ɢʙ ({vmem.percent}%)"
 
-    # Storage.
     hdd = psutil.disk_usage("/")
     total = f"{hdd.total / (1024.0**3):.0f}"
     used = f"{hdd.used / (1024.0**3):.0f}"
     free = f"{hdd.free / (1024.0**3):.0f}"
 
-    # Uptime.
     bot_uptime = _human_uptime(time.time() - StartTime)
     try:
         sys_uptime = _human_uptime(time.time() - psutil.boot_time())
     except Exception:
         sys_uptime = "N/A"
 
-    # Load average.
     try:
         la = os.getloadavg()
         load_avg = f"{la[0]:.2f} / {la[1]:.2f} / {la[2]:.2f}"
     except Exception:
         load_avg = "N/A"
 
-    # Processes & Network I/O.
     try:
         proc_count = len(psutil.pids())
     except Exception:

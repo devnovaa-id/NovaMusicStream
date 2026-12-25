@@ -37,7 +37,7 @@ async def on_stream_end_handler(client, update: StreamEnded):
         videoid = track["videoid"]
         req_by = track["req"]
         user_id = track["user_id"]
-        is_video = track.get("is_video", False)  # ambil flag
+        is_video = track.get("is_video", False)
     except (KeyError, IndexError) as e:
         logger.error(f"Error parsing track from queue: {e}")
         await _clear_(chat_id)

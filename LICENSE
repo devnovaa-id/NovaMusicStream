@@ -37,6 +37,8 @@ Current project:
   NovaMusicStream — DevNova-ID / DreamToRealityCreative
   https://github.com/devnovaa-id/NovaMusicStream
 
+Last updated: 2026-12-25
+
 MAJOR MAINTENANCE AND IMPROVEMENTS
 
   - Pyrogram, Telethon, and Py-TgCalls integration
@@ -45,6 +47,7 @@ MAJOR MAINTENANCE AND IMPROVEMENTS
   - Queue and playback-control improvements
   - Thumbnail and media-download improvements
   - Auto-invite and assistant-account handling
+  - YouTube cookie, proxy, and JS challenge solver support
   - Error handling, compatibility, and runtime stabilization
   - Docker, Procfile, and deployment documentation
 
@@ -52,8 +55,8 @@ THIRD-PARTY SOFTWARE
 
 NovaMusicStream uses third-party libraries and services. Each dependency
 remains subject to its own license and terms. Important project dependencies
-include Pyrogram, Telethon, Py-TgCalls, yt-dlp, FFmpeg, and YouTube-related
-services. Their licenses are not replaced by this file.
+include Pyrogram, Telethon, Py-TgCalls, yt-dlp, yt-dlp-ejs, Node.js, FFmpeg,
+and YouTube-related services. Their licenses are not replaced by this file.
 
 DISCLAIMER
 

@@ -38,14 +38,13 @@ logger = logging.getLogger("PlayModule")
 
 
 async def process_play(message: Message, is_video: bool = False):
-    """Fungsi utama play/vplay dengan flag is_video"""
+    """Handle /play and /vplay requests."""
     fallen = await message.reply_text("» ᴘʀᴏᴄᴇssɪɴɢ, ᴘʟᴇᴀsᴇ ᴡᴀɪᴛ...")
     try:
         await message.delete()
     except:
         pass
 
-    # Cek assistant (sama seperti play.py)
     try:
         get = await app.get_chat_member(message.chat.id, ASS_ID)
         if get.status == ChatMemberStatus.BANNED:
@@ -62,7 +61,7 @@ async def process_play(message: Message, is_video: bool = False):
                 reply_markup=unban_butt,
             )
     except UserNotParticipant:
-        # Assistant belum ada di grup — coba bawa masuk otomatis.
+        # Assistant is not in this chat; try to invite it automatically.
         try:
             await fallen.edit_text(f"🔄 Mengundang {ASS_NAME} ke {message.chat.title}...")
         except Exception:
@@ -70,7 +69,7 @@ async def process_play(message: Message, is_video: bool = False):
 
         joined = False
 
-        # 1) Grup publik -> assistant join via username (tanpa perlu bot admin).
+        # Public group: join by username.
         if message.chat.username:
             try:
                 entity = await app2.get_entity(f"@{message.chat.username}")
@@ -81,7 +80,7 @@ async def process_play(message: Message, is_video: bool = False):
             except Exception as e:
                 LOGGER.warning(f"Join via username failed: {e}")
 
-        # 2) Grup privat -> bot ekspor invite link, assistant join (perlu bot admin).
+        # Private group: export an invite link as the bot.
         if not joined:
             try:
                 invitelink = await app.export_chat_invite_link(message.chat.id)
@@ -96,7 +95,6 @@ async def process_play(message: Message, is_video: bool = False):
                     await app2.join_chat(invitelink)
                 joined = True
             except ChatAdminRequired:
-                # Bot bukan admin -> tidak bisa ekspor link. Lanjut ke fallback manual.
                 LOGGER.info(f"Bot not admin in {message.chat.id}; cannot auto-invite assistant.")
             except FloodWaitError as e:
                 LOGGER.warning(f"Flood wait: {e}")
@@ -106,7 +104,6 @@ async def process_play(message: Message, is_video: bool = False):
             except Exception as e:
                 LOGGER.warning(f"Auto invite via link failed: {e}")
 
-        # 3a) Berhasil bergabung.
         if joined:
             await asyncio.sleep(2)
             return await fallen.edit_text(
@@ -114,7 +111,6 @@ async def process_play(message: Message, is_video: bool = False):
                 f"Silakan ketik ulang `/play` untuk memutar lagu."
             )
 
-        # 3b) Bot bukan admin -> minta user tambahkan assistant manual.
         ass_link = f"https://t.me/{ASS_USERNAME}" if ASS_USERNAME else f"tg://user?id={ASS_ID}"
         return await fallen.edit_text(
             f"» **Bot bukan admin di {message.chat.title}**, jadi tidak bisa mengundang {ASS_NAME} secara otomatis.\n\n"
@@ -155,7 +151,7 @@ async def process_play(message: Message, is_video: bool = False):
                 pass
 
     if audio:
-        # Jika reply audio, hanya audio (is_video=False)
+        # Audio replies are always audio-only.
         if round(audio.duration / 60) > DURATION_LIMIT:
             return await fallen.edit_text(
                 f"» ᴅᴜʀᴀsɪ ᴛʀᴀᴋ ᴍᴇʟᴇʙɪʜɪ {DURATION_LIMIT} ᴍᴇɴɪᴛ."
@@ -169,7 +165,6 @@ async def process_play(message: Message, is_video: bool = False):
             else f"downloads/{file_name}"
         )
         videoid = "audio_reply"
-        # is_video=False karena ini reply audio
 
     elif url:
         try:
@@ -198,7 +193,6 @@ async def process_play(message: Message, is_video: bool = False):
 
                     try:
                         if is_video:
-                            # Video: stream langsung tanpa download
                             try:
                                 stream_url = get_stream_url(video_url, is_video=True)
                             except Exception as e:
@@ -206,7 +200,6 @@ async def process_play(message: Message, is_video: bool = False):
                                 stream_url = None
                             file_path = stream_url if stream_url else video_url
                         else:
-                            # Audio: download dulu
                             file_path = audio_dl(video_url)
                         if not file_path:
                             continue
@@ -250,9 +243,8 @@ async def process_play(message: Message, is_video: bool = False):
                     await fallen.delete()
                 return
 
-            # Single video/audio
+            # Single video or audio URL.
             if is_video:
-                # Video: stream langsung tanpa download
                 ydl_opts = ydl_opts_base()
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
@@ -276,7 +268,6 @@ async def process_play(message: Message, is_video: bool = False):
                     raise Exception("Gagal mendapatkan URL streaming video")
                 file_path = stream_url
             else:
-                # Audio: download
                 ydl_opts = ydl_opts_base()
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
@@ -311,7 +302,6 @@ async def process_play(message: Message, is_video: bool = False):
             )
 
     else:
-        # Pencarian
         if len(message.command) < 2:
             return await fallen.edit_text("» ᴍᴀsᴜᴋᴋᴀɴ ᴊᴜᴅᴜʟ ᴀᴛᴀᴜ URL ʟᴀɢᴜ.")
 
@@ -413,7 +403,7 @@ async def process_play(message: Message, is_video: bool = False):
         pass
 
 
-# Handler untuk /play (audio)
+# Handler for /play
 @app.on_message(
     filters.command(["play", "p"])
     & filters.group
@@ -424,7 +414,7 @@ async def play(_, message: Message):
     await process_play(message, is_video=False)
 
 
-# Handler untuk /vplay (video)
+# Handler for /vplay
 @app.on_message(
     filters.command(["vplay", "vp"])
     & filters.group
@@ -435,7 +425,7 @@ async def vplay(_, message: Message):
     await process_play(message, is_video=True)
 
 
-# Handler untuk /cplay (audio) di broadcast channel
+# Handler for /cplay in broadcast channels
 @app.on_message(
     filters.command(["cplay", "cp"])
     & filters.channel
@@ -446,7 +436,7 @@ async def cplay(_, message: Message):
     await process_play(message, is_video=False)
 
 
-# Handler untuk /cvplay (video) di broadcast channel
+# Handler for /cvplay in broadcast channels
 @app.on_message(
     filters.command(["cvplay", "cvp"])
     & filters.channel

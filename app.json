@@ -32,7 +32,7 @@
         "required": true
       },
       "SESSION": {
-        "description": "A pyrogram string session from gen_telethon.py",
+        "description": "A Telethon string session from gen_telethon.py",
         "value": "",
         "required": true
       },
@@ -44,6 +44,36 @@
       "SUPPORT_CHAT": {
         "description": "Link of your telegram support group. (Must pe public)",
         "value": "https://t.me/thiskeysa",
+        "required": false
+      },
+      "SUPPORT_CHANNEL": {
+        "description": "Link of your telegram support channel.",
+        "value": "https://t.me/dreamtorealitycreative",
+        "required": false
+      },
+      "DURATION_LIMIT": {
+        "description": "Maximum media duration in seconds.",
+        "value": "300",
+        "required": false
+      },
+      "COOKIES_FROM_BROWSER": {
+        "description": "Live cookies from a local browser profile, e.g. chrome:/path/to/Default.",
+        "value": "",
+        "required": false
+      },
+      "COOKIES_FILE": {
+        "description": "Path to a Netscape-format cookies.txt file.",
+        "value": "",
+        "required": false
+      },
+      "COOKIES": {
+        "description": "Base64-encoded contents of cookies.txt.",
+        "value": "",
+        "required": false
+      },
+      "YT_PROXY": {
+        "description": "Optional proxy URL for yt-dlp requests.",
+        "value": "",
         "required": false
       }
     },

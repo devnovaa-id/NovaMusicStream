@@ -3,7 +3,7 @@ from pyrogram import filters
 from pyrogram.types import Message
 from pytgcalls.types import MediaStream
 
-from NovaMusic import BOT_USERNAME, LOGGER, app, novadb, pytgcalls  # ✅ LOGGER ditambahkan
+from NovaMusic import BOT_USERNAME, LOGGER, app, novadb, pytgcalls
 from NovaMusic.Helpers import _clear_, admin_check, buttons, close_key, gen_thumb, get_mention
 from NovaMusic.Helpers.active import add_active_chat, remove_active_chat
 

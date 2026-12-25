@@ -16,7 +16,7 @@ async def nova_st(_, message: Message):
     if message.chat.type == ChatType.PRIVATE:
         if len(message.text.split()) > 1:
             cmd = message.text.split(None, 1)[1]
-            # PERBAIKAN: gunakan startswith
+            # Use startswith to match the callback data prefix.
             if cmd.startswith("info_"):
                 m = await message.reply_text("🔎")
                 query = cmd.replace("info_", "", 1)
