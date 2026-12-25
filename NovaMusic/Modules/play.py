@@ -27,6 +27,7 @@ from NovaMusic.Helpers.downloaders import (
     get_playlist_videos,
     is_playlist_url,
     get_stream_url,
+    ydl_opts_base,
 )
 from NovaMusic.Helpers.gets import get_file_name, get_url
 from NovaMusic.Helpers.inline import buttons
@@ -252,7 +253,7 @@ async def process_play(message: Message, is_video: bool = False):
             # Single video/audio
             if is_video:
                 # Video: stream langsung tanpa download
-                ydl_opts = {'quiet': True, 'no_warnings': True}
+                ydl_opts = ydl_opts_base()
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
                     if not info:
@@ -276,7 +277,7 @@ async def process_play(message: Message, is_video: bool = False):
                 file_path = stream_url
             else:
                 # Audio: download
-                ydl_opts = {'quiet': True, 'no_warnings': True}
+                ydl_opts = ydl_opts_base()
                 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
                     if not info:

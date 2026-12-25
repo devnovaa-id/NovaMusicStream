@@ -8,6 +8,7 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 from youtubesearchpython.__future__ import VideosSearch
 
 from NovaMusic import BOT_MENTION, BOT_USERNAME, LOGGER, app
+from NovaMusic.Helpers.downloaders import ydl_opts_base
 
 
 @app.on_message(filters.command(["song", "vsong", "video", "music"]))
@@ -22,7 +23,7 @@ async def song(_, message: Message):
     if not query:
         return await m.edit_text("» ᴛᴏʟᴏɴɢ ᴍᴀsᴜᴋᴋᴀɴ ᴊᴜᴅᴜʟ ʟᴀɢᴜ.")
 
-    ydl_opts = {"format": "bestaudio[ext=m4a]"}
+    ydl_opts = ydl_opts_base(format="bestaudio[ext=m4a]")
     try:
         results = await VideosSearch(query, limit=5).next()
         result_list = results.get("result", [])
