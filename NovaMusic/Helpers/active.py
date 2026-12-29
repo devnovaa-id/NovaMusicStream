@@ -33,7 +33,11 @@ async def is_streaming(chat_id: int) -> bool:
 
 async def stream_on(chat_id: int):
     stream[chat_id] = True
+    from NovaMusic.Helpers.playback import mark_resumed
+    mark_resumed(chat_id)
 
 
 async def stream_off(chat_id: int):
     stream[chat_id] = False
+    from NovaMusic.Helpers.playback import mark_paused
+    mark_paused(chat_id)

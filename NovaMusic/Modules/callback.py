@@ -1,7 +1,6 @@
 
 from pyrogram import filters
 from pyrogram.types import CallbackQuery, InlineKeyboardMarkup
-from pytgcalls.types import MediaStream
 
 from NovaMusic import (
     ASS_ID,
@@ -31,6 +30,7 @@ from NovaMusic.Helpers.inline import (
     helpmenu,
     pm_buttons,
 )
+from NovaMusic.Helpers.playback import format_time, seek_by, start_stream
 
 
 @app.on_callback_query(filters.regex("forceclose"))
@@ -64,15 +64,27 @@ async def forceclose_command(_, CallbackQuery):
         pass
 
 
-@app.on_callback_query(filters.regex(pattern=r"^(resume_cb|pause_cb|skip_cb|end_cb)$"))
+@app.on_callback_query(filters.regex(pattern=r"^(resume_cb|pause_cb|skip_cb|end_cb|seek_-10|seek_10)$"))
 @admin_check_cb
 async def admin_cbs(_, query: CallbackQuery):
+    data = query.matches[0].group(1)
+
+    if data in ("seek_-10", "seek_10"):
+        delta = -10 if data == "seek_-10" else 10
+        try:
+            target = await seek_by(query.message.chat.id, delta)
+        except Exception as e:
+            LOGGER.error(f"Seek error: {e}")
+            return await query.answer("» ғᴀɪʟᴇᴅ ᴛᴏ sᴇᴇᴋ.", show_alert=True)
+        if target is None:
+            return await query.answer("» ɴᴏ ᴛʀᴀᴄᴋ ɪs ᴘʟᴀʏɪɴɢ.", show_alert=True)
+        symbol = "⏩" if delta > 0 else "⏪"
+        return await query.answer(f"{symbol} {delta:+d}s · {format_time(target)}")
+
     try:
         await query.answer()
     except:
         pass
-
-    data = query.matches[0].group(1)
 
     if data == "resume_cb":
         if await is_streaming(query.message.chat.id):
@@ -126,17 +138,15 @@ async def admin_cbs(_, query: CallbackQuery):
             except:
                 return
         else:
-            title = get[0]["title"]
-            duration = get[0]["duration"]
-            videoid = get[0]["videoid"]
-            file_path = get[0]["file_path"]
-            req_by = get[0]["req"]
-            user_id = get[0]["user_id"]
-            get.pop(0)
+            track = get.pop(0)
+            title = track["title"]
+            duration = track["duration"]
+            videoid = track["videoid"]
+            req_by = track["req"]
+            user_id = track["user_id"]
 
-            stream = MediaStream(file_path)
             try:
-                await pytgcalls.play(query.message.chat.id, stream)
+                await start_stream(query.message.chat.id, track)
                 await add_active_chat(query.message.chat.id)
             except Exception as ex:
                 LOGGER.error(ex)

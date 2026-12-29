@@ -179,6 +179,9 @@ Run these commands in a group where the bot is present and the assistant can acc
 | `/pause` | Pause the current stream. |
 | `/resume` | Resume the paused stream. |
 | `/skip` | Skip the current track and play the next queued item. |
+| `/fwd [seconds]` | Seek forward in the current track, default 10 seconds. |
+| `/rew [seconds]` | Seek backward in the current track, default 10 seconds. |
+| `/seek <seconds\|mm:ss>` | Jump to an absolute position in the current track. |
 | `/end` | Stop playback and clear the queue. |
 | `/song <query>` | Download and send an audio file. |
 | `/search <query>` | Search YouTube and display results. |

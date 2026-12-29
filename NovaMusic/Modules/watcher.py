@@ -2,12 +2,13 @@ import logging
 from pyrogram import filters as pyro_filters
 from pyrogram.types import Message
 from pytgcalls import filters
-from pytgcalls.types import StreamEnded, MediaStream
+from pytgcalls.types import StreamEnded
 from pytgcalls.exceptions import NoActiveGroupCall
 
 from NovaMusic import BOT_ID, BOT_USERNAME, app, app2, novadb, pytgcalls
 from NovaMusic.Helpers import _clear_, buttons, gen_thumb
 from NovaMusic.Helpers.active import add_active_chat, remove_active_chat
+from NovaMusic.Helpers.playback import start_stream
 
 logger = logging.getLogger("QueueWatcher")
 
@@ -33,11 +34,9 @@ async def on_stream_end_handler(client, update: StreamEnded):
         track = queue.pop(0)
         title = track["title"]
         duration = track["duration"]
-        file_path = track["file_path"]
         videoid = track["videoid"]
         req_by = track["req"]
         user_id = track["user_id"]
-        is_video = track.get("is_video", False)
     except (KeyError, IndexError) as e:
         logger.error(f"Error parsing track from queue: {e}")
         await _clear_(chat_id)
@@ -45,9 +44,8 @@ async def on_stream_end_handler(client, update: StreamEnded):
         await pytgcalls.leave_call(chat_id)
         return
 
-    stream = MediaStream(file_path)
     try:
-        await pytgcalls.play(chat_id, stream)
+        await start_stream(chat_id, track)
         await add_active_chat(chat_id)
         logger.info(f"Now playing next track: {title}")
     except NoActiveGroupCall:

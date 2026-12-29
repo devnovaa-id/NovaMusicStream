@@ -9,7 +9,12 @@ repository's Git history from the initial commit to the latest version.
 
 ## [Unreleased]
 
-No changes after the latest release.
+### Playback seeking
+
+- Added inline `⏪ 10s` and `10s ⏩` buttons for relative seeking.
+- Added `/fwd`, `/rew`, and `/seek` commands.
+- Track playback position and pause state per chat.
+- Work around pytgcalls passing `-ss` to ffprobe during stream checks.
 
 ---
 

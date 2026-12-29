@@ -10,6 +10,7 @@ async def put(
     ruser,
     user_id,
     is_video=False,
+    duration_sec=None,
 ):
     put_f = {
         "title": title,
@@ -19,6 +20,7 @@ async def put(
         "req": ruser,
         "user_id": user_id,
         "is_video": is_video,
+        "duration_sec": duration_sec,
     }
     get = novadb.get(chat_id)
     if get:

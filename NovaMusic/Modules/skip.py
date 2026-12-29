@@ -1,11 +1,11 @@
 
 from pyrogram import filters
 from pyrogram.types import Message
-from pytgcalls.types import MediaStream
 
 from NovaMusic import BOT_USERNAME, LOGGER, app, novadb, pytgcalls
 from NovaMusic.Helpers import _clear_, admin_check, buttons, close_key, gen_thumb, get_mention
 from NovaMusic.Helpers.active import add_active_chat, remove_active_chat
+from NovaMusic.Helpers.playback import start_stream
 
 
 @app.on_message(filters.command(["skip", "next"]) & (filters.group | filters.channel))
@@ -28,17 +28,15 @@ async def skip_str(_, message: Message):
         except:
             return
     else:
-        title = get[0]["title"]
-        duration = get[0]["duration"]
-        file_path = get[0]["file_path"]
-        videoid = get[0]["videoid"]
-        req_by = get[0]["req"]
-        user_id = get[0]["user_id"]
-        get.pop(0)
+        track = get.pop(0)
+        title = track["title"]
+        duration = track["duration"]
+        videoid = track["videoid"]
+        req_by = track["req"]
+        user_id = track["user_id"]
 
-        stream = MediaStream(file_path)
         try:
-            await pytgcalls.play(message.chat.id, stream)
+            await start_stream(message.chat.id, track)
             await add_active_chat(message.chat.id)
         except Exception as e:
             LOGGER.error(f"Skip play error: {e}")
