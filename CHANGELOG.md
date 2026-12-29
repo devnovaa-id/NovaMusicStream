@@ -9,12 +9,29 @@ repository's Git history from the initial commit to the latest version.
 
 ## [Unreleased]
 
+No changes after the latest release.
+
+---
+
+## [0.8.0] — 2026-12-29
+
 ### Playback seeking
 
 - Added inline `⏪ 10s` and `10s ⏩` buttons for relative seeking.
-- Added `/fwd`, `/rew`, and `/seek` commands.
-- Track playback position and pause state per chat.
-- Work around pytgcalls passing `-ss` to ffprobe during stream checks.
+- Added `/fwd [seconds]`, `/rew [seconds]`, and `/seek <seconds|mm:ss>`
+  commands with admin checks.
+- Added a playback state module that tracks the current track, base offset,
+  start time, pause time, and duration per chat.
+- Routed all playback call sites through a shared `start_stream` helper,
+  including queue advance, skip, and callback controls.
+- Stored exact `duration_sec` in queued tracks for accurate seek clamping.
+- Added a pytgcalls workaround that strips `-ss` from ffprobe arguments while
+  keeping it for ffmpeg, allowing offset playback.
+- Preserved pause state while seeking and cleared playback state on stop,
+  skip, or queue end.
+- Updated help text, README command reference, and CHANGELOG.
+
+**Commit:** `6f502f0 feat(playback): add 10-second seek controls and seek commands`
 
 ---
 
@@ -225,6 +242,7 @@ the active feature set in the latest commit.
 - 🎬 Video streaming through `/vplay`.
 - 📡 Audio channel streaming through `/cplay`.
 - 📺 Video channel streaming through `/cvplay`.
+- ⏪ Seek forward and backward with inline buttons and commands.
 - 🔎 YouTube search and media downloads with cookie and proxy support.
 - ⏯️ Pause, resume, skip, and queue management.
 - 🛡️ Owner and sudo access control.

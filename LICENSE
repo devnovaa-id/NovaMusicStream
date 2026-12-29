@@ -37,7 +37,7 @@ Current project:
   NovaMusicStream — DevNova-ID / DreamToRealityCreative
   https://github.com/devnovaa-id/NovaMusicStream
 
-Last updated: 2026-12-25
+Last updated: 2026-12-29
 
 MAJOR MAINTENANCE AND IMPROVEMENTS
 
@@ -45,6 +45,7 @@ MAJOR MAINTENANCE AND IMPROVEMENTS
   - Audio and video voice-chat streaming
   - Broadcast-channel playback support
   - Queue and playback-control improvements
+  - Playback seek controls and relative skip commands
   - Thumbnail and media-download improvements
   - Auto-invite and assistant-account handling
   - YouTube cookie, proxy, and JS challenge solver support

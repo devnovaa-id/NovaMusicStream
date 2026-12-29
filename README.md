@@ -18,6 +18,7 @@ NovaMusicStream is designed for Telegram groups that need a fast, reliable, and 
 - 📡 Stream to broadcast channels with `/cplay` and `/cvplay`.
 - 🔎 Search YouTube and inspect track information.
 - ⏯️ Pause, resume, skip, and stop playback.
+- ⏪ Seek forward and backward with 10-second buttons or `/fwd`, `/rew`, and `/seek`.
 - 🎧 Download requested songs with `/song`.
 - 🖼️ Automatic thumbnails and playback status messages.
 - 🤖 Pyrogram bot client for commands and user interaction.
@@ -33,7 +34,7 @@ NovaMusicStream is designed for Telegram groups that need a fast, reliable, and 
 ```text
 NovaMusicStream/
 ├── NovaMusic/
-│   ├── Helpers/       # Downloaders, queues, formatting, thumbnails, utilities
+│   ├── Helpers/       # Downloaders, queues, playback state, formatting, thumbnails, utilities
 │   ├── Modules/       # Telegram command modules, loaded automatically
 │   ├── __init__.py    # Bot, assistant, and Py-TgCalls clients
 │   └── __main__.py    # Startup sequence
@@ -188,7 +189,7 @@ Run these commands in a group where the bot is present and the assistant can acc
 | `/ping` | Show bot ping and system information. |
 | `/sudolist` | Display the configured sudo users. |
 
-The exact command menu is also available from Telegram’s bot command menu and the Help & Commands button in `/start`.
+The exact command menu is also available from Telegram’s bot command menu and the Help & Commands button in `/start`. Playback control buttons and seek commands are available to group admins and sudo users; tap the `10s ⏩` button twice to jump 20 seconds.
 
 ## 🛡️ Sudo and owner commands
 
